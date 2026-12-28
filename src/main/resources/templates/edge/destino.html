@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Destino · SRT EdgePush</title>
+    <link rel="stylesheet" href="../../static/css/edgepush.css" th:href="@{/css/edgepush.css}">
+</head>
+<body th:data-raiz="@{/}">
+
+<header th:replace="~{edge/fragmentos :: cabecera}"></header>
+
+<main class="contenido">
+
+    <nav th:replace="~{edge/fragmentos :: pestanas('envios')}"></nav>
+
+    <form class="panel" method="post" id="form-destino" autocomplete="off"
+          th:action="${actual == null} ? @{/destinos} : @{/destinos/{id}(id=${actual.id})}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">01</span><th:block th:text="${actual == null} ? 'Nuevo destino' : 'Editar destino'">Nuevo destino</th:block></h2>
+                <span class="panel__nota" th:if="${actual != null and actual.activo}">Guardar cambios de conexión reinicia este envío</span>
+            </div>
+
+            <div class="alerta" role="alert" th:if="${error != null}" th:text="${error}">Falta el puerto.</div>
+
+            <div class="grilla">
+                <label class="campo campo--doble">
+                    <span>Fuente</span>
+                    <select name="fuenteId" required>
+                        <option value="" disabled th:selected="${#strings.isEmpty(form.fuenteId)}">Elegir…</option>
+                        <option th:each="f : ${fuentes}" th:value="${f.id}" th:selected="${f.id == form.fuenteId}"
+                                th:text="|${f.nombre} · ${f.direccion()}|">Encoder 1</option>
+                    </select>
+                </label>
+                <label class="campo">
+                    <span>Nombre</span>
+                    <input type="text" name="nombre" maxlength="60" required placeholder="Ej.: Planta transmisora" th:value="${form.nombre}">
+                </label>
+                <div class="campo campo--doble">
+                    <span>Modo</span>
+                    <div class="segmentado">
+                        <label><input type="radio" name="modo" value="CALLER" th:checked="${form.modo != 'LISTENER'}"><span>Caller</span></label>
+                        <label><input type="radio" name="modo" value="LISTENER" th:checked="${form.modo == 'LISTENER'}"><span>Listener</span></label>
+                    </div>
+                    <small data-modo="CALLER">Este equipo llama a la IP y el puerto del receptor.</small>
+                    <small data-modo="LISTENER">Este equipo escucha y el receptor se conecta. Admite un receptor por puerto.</small>
+                </div>
+                <label class="campo" data-modo="CALLER">
+                    <span>IP o nombre</span>
+                    <input type="text" name="host" maxlength="253" placeholder="200.1.2.3" th:value="${form.host}">
+                </label>
+                <label class="campo">
+                    <span data-modo="CALLER">Puerto remoto</span>
+                    <span data-modo="LISTENER">Puerto de escucha</span>
+                    <input type="number" name="puerto" min="1" max="65535" required placeholder="9001" th:value="${form.puerto}">
+                </label>
+                <label class="campo">
+                    <span>Latencia (ms)</span>
+                    <input type="number" name="latencia" min="20" max="8000" required th:value="${form.latencia}">
+                </label>
+                <label class="campo">
+                    <span>Stream ID</span>
+                    <input type="text" name="streamId" maxlength="512" placeholder="Opcional" th:value="${form.streamId}">
+                </label>
+                <label class="campo campo--doble">
+                    <span>Passphrase</span>
+                    <input type="password" name="passphrase" minlength="10" maxlength="79" autocomplete="new-password"
+                           th:placeholder="${actual != null and actual.cifrado()} ? 'Configurada: dejar vacío para conservarla' : 'Opcional: vacío envía sin cifrar'">
+                    <small>De 10 a 79 caracteres, sin espacios ni “&amp;”. Debe ser igual en los dos extremos.</small>
+                </label>
+                <label class="campo">
+                    <span>Cifrado</span>
+                    <select name="largoClave">
+                        <option value="16" th:selected="${form.largoClave == '16'}">AES-128</option>
+                        <option value="24" th:selected="${form.largoClave == '24'}">AES-192</option>
+                        <option value="32" th:selected="${form.largoClave == '32'}">AES-256</option>
+                    </select>
+                </label>
+                <label class="tilde campo--completo" th:if="${actual != null and actual.cifrado()}">
+                    <input type="checkbox" name="quitarPassphrase" value="true" th:checked="${form.quitarPassphrase}">
+                    Quitar la passphrase y enviar sin cifrar
+                </label>
+            </div>
+
+            <div class="acciones">
+                <button type="submit" class="btn btn--fantasma" th:if="${actual != null}" formnovalidate
+                        th:formaction="@{/destinos/{id}/borrar(id=${actual.id})}"
+                        data-confirmar="¿Borrar este destino? El envío se corta.">Borrar destino</button>
+                <span th:if="${actual == null}" class="panel__nota">El envío arranca al guardar</span>
+                <div class="grupo">
+                    <a class="btn btn--fantasma" href="#" th:href="@{/}">Cancelar</a>
+                    <button type="submit" class="btn btn--primario">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <section class="panel" th:if="${actual != null}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">02</span>Registro del proceso</h2>
+                <span class="panel__nota">Últimas líneas de srt-live-transmit</span>
+            </div>
+            <pre class="registro" tabindex="0" th:data-log="${actual.id}"
+                 th:text="${log.isEmpty()} ? 'El envío está detenido.' : ${#strings.listJoin(log, '&#10;')}">12:00:00  Receptor conectado</pre>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{edge/fragmentos :: pie}"></footer>
+<script src="../../static/js/panel.js" th:src="@{/js/panel.js}" defer></script>
+</body>
+</html>

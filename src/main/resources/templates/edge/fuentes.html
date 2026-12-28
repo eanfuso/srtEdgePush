@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fuentes · SRT EdgePush</title>
+    <link rel="stylesheet" href="../../static/css/edgepush.css" th:href="@{/css/edgepush.css}">
+</head>
+<body th:data-raiz="@{/}">
+
+<header th:replace="~{edge/fragmentos :: cabecera}"></header>
+
+<main class="contenido">
+
+    <nav th:replace="~{edge/fragmentos :: pestanas('fuentes')}"></nav>
+
+    <form class="panel" method="post" autocomplete="off"
+          th:action="${actual == null} ? @{/fuentes} : @{/fuentes/{id}(id=${actual.id})}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">01</span><th:block th:text="${actual == null} ? 'Nueva fuente' : 'Editar ' + ${actual.nombre}">Nueva fuente</th:block></h2>
+                <span class="panel__nota">Entrada UDP multicast con MPEG-TS</span>
+            </div>
+
+            <div class="alerta" role="alert" th:if="${error != null}" th:text="${error}">Grupo inválido.</div>
+
+            <div class="grilla">
+                <label class="campo">
+                    <span>Nombre</span>
+                    <input type="text" name="nombre" maxlength="60" required placeholder="Ej.: Encoder 5" th:value="${form.nombre}">
+                </label>
+                <label class="campo">
+                    <span>Grupo multicast</span>
+                    <input type="text" name="grupo" maxlength="15" required placeholder="239.10.10.5" th:value="${form.grupo}">
+                </label>
+                <label class="campo">
+                    <span>Puerto UDP</span>
+                    <input type="number" name="puerto" min="1" max="65535" required placeholder="5000" th:value="${form.puerto}">
+                </label>
+                <label class="campo">
+                    <span>IP de la placa</span>
+                    <input type="text" name="interfaz" maxlength="15" placeholder="Automática" th:value="${form.interfaz}">
+                    <small>Solo si la VM tiene más de una red.</small>
+                </label>
+                <label class="tilde campo--completo">
+                    <input type="checkbox" name="miniatura" value="true" th:checked="${form.miniatura}">
+                    Mostrar miniatura del video
+                </label>
+            </div>
+
+            <div class="acciones">
+                <span class="panel__nota" th:text="${actual == null} ? '' : 'Cambiar la dirección reinicia los envíos de esta fuente'"></span>
+                <div class="grupo">
+                    <a class="btn btn--fantasma" th:if="${actual != null}" th:href="@{/fuentes}">Cancelar</a>
+                    <button type="submit" class="btn btn--primario">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <section class="panel">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">02</span>Fuentes cargadas</h2>
+                <span class="panel__nota" th:text="|${lista.size()} en total|">4 en total</span>
+            </div>
+            <div class="tabla destinos" th:unless="${lista.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr><th>Nombre</th><th>Multicast</th><th>Placa</th><th>Miniatura</th><th class="numero">Destinos</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${lista}" th:with="f=${e.key}, n=${e.value}">
+                        <td class="nombre" th:text="${f.nombre}">Encoder 1</td>
+                        <td class="mono" th:text="${f.direccion()}">239.10.10.1:5000</td>
+                        <td class="mono tenue" th:text="${#strings.isEmpty(f.interfaz)} ? 'Automática' : ${f.interfaz}">Automática</td>
+                        <td class="tenue" th:text="${f.miniatura} ? 'Sí' : 'No'">Sí</td>
+                        <td class="mono numero" th:text="${n}">2</td>
+                        <td>
+                            <div class="botones">
+                                <a class="btn btn--chip" th:href="@{/fuentes/{id}(id=${f.id})}">Editar</a>
+                                <form method="post" th:action="@{/fuentes/{id}/borrar(id=${f.id})}">
+                                    <button class="btn btn--chip" th:data-confirmar="${n == 0} ? |¿Borrar ${f.nombre}?| : |¿Borrar ${f.nombre}? También se cortan y se borran sus destinos (${n}).|">Borrar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="vacio" th:if="${lista.isEmpty()}">
+                <span class="vacio__forma" aria-hidden="true"></span>
+                <p>No hay fuentes cargadas.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{edge/fragmentos :: pie}"></footer>
+<script src="../../static/js/panel.js" th:src="@{/js/panel.js}" defer></script>
+</body>
+</html>

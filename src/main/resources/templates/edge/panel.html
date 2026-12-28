@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SRT EdgePush</title>
+    <link rel="stylesheet" href="../../static/css/edgepush.css" th:href="@{/css/edgepush.css}">
+</head>
+<body th:data-raiz="@{/}">
+
+<header th:replace="~{edge/fragmentos :: cabecera}"></header>
+
+<main class="contenido">
+
+    <nav th:replace="~{edge/fragmentos :: pestanas('envios')}"></nav>
+
+    <section class="resumen" aria-label="Resumen">
+        <div class="dato"><span>Transmitiendo</span><strong data-resumen="transmitiendo">–</strong></div>
+        <div class="dato"><span>Destinos activos</span><strong data-resumen="activos">–</strong></div>
+        <div class="dato"><span>CPU de la VM</span><strong data-resumen="cpu">–</strong></div>
+        <div class="dato"><span>Memoria de la VM</span><strong data-resumen="memoria">–</strong></div>
+    </section>
+
+    <section class="panel" th:each="fila, i : ${filas}" th:with="f=${fila.key}, destinos=${fila.value}"
+             th:data-fuente="${f.id}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza panel__cabeza--fuente">
+                <h2><span class="indice" th:text="${#numbers.formatInteger(i.count, 2)}">01</span><th:block th:text="${f.nombre}">Encoder 1</th:block></h2>
+                <a class="btn btn--fantasma" href="#" th:href="@{/destinos/nuevo(fuente=${f.id})}">Agregar destino</a>
+            </div>
+            <div class="fuente">
+                <div>
+                    <div class="visor">
+                        <span class="visor__vacio" data-vacio th:text="${f.miniatura} ? 'Sin imagen' : 'Miniatura apagada'">Sin imagen</span>
+                        <img alt="" th:alt="|Miniatura de ${f.nombre}|" data-miniatura hidden>
+                    </div>
+                    <div class="fuente__pie">
+                        <span class="senal" data-senal>Verificando</span>
+                        <a class="mono tenue" href="#" title="Editar fuente" th:href="@{/fuentes/{id}(id=${f.id})}" th:text="${f.direccion()}">239.10.10.1:5000</a>
+                    </div>
+                </div>
+
+                <p class="sin-destinos" th:if="${destinos.isEmpty()}">Esta fuente todavía no tiene destinos.</p>
+
+                <div class="tabla destinos" th:unless="${destinos.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Destino</th>
+                            <th>Modo</th>
+                            <th class="numero">Mbps</th>
+                            <th class="numero">RTT ms</th>
+                            <th class="numero">Perdidos</th>
+                            <th class="numero">Conectado</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${destinos}" th:data-destino="${d.id}">
+                            <td>
+                                <span class="senal" data-estado th:text="${d.activo} ? 'Iniciando' : 'Detenido'">Transmitiendo</span>
+                                <span class="detalle" data-detalle hidden></span>
+                            </td>
+                            <td>
+                                <span class="nombre" th:text="${d.nombre}">CDN principal</span>
+                                <span class="sub" th:text="${d.direccion()}">200.1.2.3:9001</span>
+                            </td>
+                            <td>
+                                <span class="chip" th:text="${d.escucha()} ? 'Listener' : 'Caller'">Caller</span>
+                                <span class="sub" th:text="|${d.latencia} ms${d.cifrado() ? ' · AES-' + d.largoClave * 8 : ''}|">200 ms · AES-128</span>
+                            </td>
+                            <td class="mono numero" data-mbps>–</td>
+                            <td class="mono numero" data-rtt>–</td>
+                            <td class="mono numero" data-perdidos>–</td>
+                            <td class="mono numero" data-tiempo>–</td>
+                            <td>
+                                <div class="botones">
+                                    <form method="post" th:if="${d.activo}" th:action="@{/destinos/{id}/detener(id=${d.id})}">
+                                        <button class="btn btn--chip">Detener</button>
+                                    </form>
+                                    <form method="post" th:unless="${d.activo}" th:action="@{/destinos/{id}/iniciar(id=${d.id})}">
+                                        <button class="btn btn--chip">Iniciar</button>
+                                    </form>
+                                    <a class="btn btn--chip" href="#" th:href="@{/destinos/{id}(id=${d.id})}">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${filas.isEmpty()}">
+        <div class="panel__cuerpo vacio">
+            <span class="vacio__forma" aria-hidden="true"></span>
+            <p>No hay fuentes cargadas.</p>
+            <a class="btn btn--primario" th:href="@{/fuentes}">Agregar fuente</a>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{edge/fragmentos :: pie}"></footer>
+<script src="../../static/js/panel.js" th:src="@{/js/panel.js}" defer></script>
+</body>
+</html>

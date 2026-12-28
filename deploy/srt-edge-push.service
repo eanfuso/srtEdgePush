@@ -1,0 +1,29 @@
+[Unit]
+Description=SRT EdgePush
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=srtedge
+Group=srtedge
+WorkingDirectory=/opt/srt-edge-push
+EnvironmentFile=/etc/srt-edge-push/edgepush.env
+Environment=LANG=C.UTF-8
+Environment=EDGEPUSH_DATOS=/var/lib/srt-edge-push/config.json
+Environment=EDGEPUSH_SCRIPT=/opt/srt-edge-push/srt.sh
+StateDirectory=srt-edge-push
+StateDirectoryMode=0700
+ExecStart=/usr/bin/java -Xms32m -Xmx96m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -jar /opt/srt-edge-push/srt_edge_push.jar
+# Java cierra sus envíos; si algo queda, systemd lo mata con el grupo
+KillMode=mixed
+TimeoutStopSec=15
+SuccessExitStatus=143
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
