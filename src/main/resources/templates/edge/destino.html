@@ -84,9 +84,13 @@
             </div>
 
             <div class="acciones">
-                <button type="submit" class="btn btn--fantasma" th:if="${actual != null}" formnovalidate
-                        th:formaction="@{/destinos/{id}/borrar(id=${actual.id})}"
-                        data-confirmar="¿Borrar este destino? El envío se corta.">Borrar destino</button>
+                <div class="grupo" th:if="${actual != null}">
+                    <button type="submit" class="btn btn--fantasma" formnovalidate
+                            th:formaction="@{/destinos/{id}/borrar(id=${actual.id})}"
+                            data-confirmar="¿Borrar este destino? El envío se corta.">Borrar destino</button>
+                    <a class="btn btn--fantasma" href="#" title="Descarga la configuración guardada, con la passphrase en texto plano"
+                       th:href="@{/configuracion/exportar(destino=${actual.id})}">Exportar</a>
+                </div>
                 <span th:if="${actual == null}" class="panel__nota">El envío arranca al guardar</span>
                 <div class="grupo">
                     <a class="btn btn--fantasma" href="#" th:href="@{/}">Cancelar</a>

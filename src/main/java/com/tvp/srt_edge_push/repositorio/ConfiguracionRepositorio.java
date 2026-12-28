@@ -49,6 +49,8 @@ public class ConfiguracionRepositorio {
         }
     }
 
+    public synchronized Contenido contenido() { return actual; }
+
     public synchronized List<Fuente> fuentes() { return actual.fuentes(); }
 
     public synchronized List<Destino> destinos() { return actual.destinos(); }
@@ -90,6 +92,17 @@ public class ConfiguracionRepositorio {
     public synchronized void borrarDestino(String id) {
         guardar(new Contenido(actual.fuentes(),
                 actual.destinos().stream().filter(d -> !d.id().equals(id)).toList()));
+    }
+
+    /** Cambia todo de una vez. Lo anterior queda al lado, en config.json.anterior. */
+    public synchronized void reemplazar(List<Fuente> fuentes, List<Destino> destinos) {
+        try {
+            Files.copy(archivo, archivo.resolveSibling(archivo.getFileName() + ".anterior"),
+                    StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo respaldar " + archivo, e);
+        }
+        guardar(new Contenido(List.copyOf(fuentes), List.copyOf(destinos)));
     }
 
     private void guardar(Contenido nuevo) {

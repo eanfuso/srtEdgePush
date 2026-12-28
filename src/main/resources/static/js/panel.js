@@ -21,6 +21,42 @@
         ajustar();
     }
 
+    // ---------- Importación: qué trae el archivo, antes de enviarlo ----------
+    const importar = document.getElementById('form-importar');
+    if (importar) {
+        const resumenArchivo = importar.querySelector('[data-resumen-archivo]');
+        let tipo = null;
+
+        const mostrarTipo = () => {
+            importar.querySelectorAll('[data-tipo]').forEach((el) => { el.hidden = el.dataset.tipo !== tipo; });
+        };
+        importar.elements.archivo.addEventListener('change', async (e) => {
+            const archivo = e.target.files[0];
+            tipo = null;
+            resumenArchivo.textContent = '';
+            if (archivo) {
+                try {
+                    const c = JSON.parse(await archivo.text());
+                    if (!Array.isArray(c.fuentes) || !Array.isArray(c.destinos)) throw new Error();
+                    tipo = c.tipo === 'destino' ? 'destino' : 'global';
+                    resumenArchivo.textContent = tipo === 'destino'
+                        ? `Trae el destino “${c.destinos[0]?.nombre ?? 'sin nombre'}”.`
+                        : `Trae toda la configuración: ${c.fuentes.length} fuentes y ${c.destinos.length} destinos.`;
+                } catch (error) {
+                    resumenArchivo.textContent = 'No parece una configuración de SRT EdgePush.';
+                }
+            }
+            mostrarTipo();
+        });
+        importar.addEventListener('submit', (e) => {
+            if (tipo === 'global' && importar.elements.modo.value === 'REEMPLAZAR'
+                && !window.confirm('¿Reemplazar toda la configuración? Los destinos que no estén en el archivo se cortan y se borran.')) {
+                e.preventDefault();
+            }
+        });
+        mostrarTipo();
+    }
+
     // ---------- Refresco ----------
     const conexion = document.getElementById('conexion');
     const registro = document.querySelector('[data-log]');

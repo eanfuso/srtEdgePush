@@ -30,6 +30,10 @@ public record Destino(
         return new Destino(id, fuenteId, nombre, modo, host, puerto, latencia, passphrase, largoClave, streamId, valor);
     }
 
+    public Destino conFuente(String otra) {
+        return new Destino(id, otra, nombre, modo, host, puerto, latencia, passphrase, largoClave, streamId, activo);
+    }
+
     /** Sin la passphrase, para que nunca termine en un log. */
     @Override
     public String toString() {

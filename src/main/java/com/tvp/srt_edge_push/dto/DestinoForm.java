@@ -23,4 +23,10 @@ public record DestinoForm(
         return new DestinoForm(d.fuenteId(), d.nombre(), d.modo().name(), d.host(), String.valueOf(d.puerto()),
                 String.valueOf(d.latencia()), "", false, String.valueOf(d.largoClave()), d.streamId());
     }
+
+    /** Solo para validar un archivo importado: nunca se manda a una página. */
+    public static DestinoForm conPassphrase(Destino d) {
+        return new DestinoForm(d.fuenteId(), d.nombre(), d.modo().name(), d.host(), String.valueOf(d.puerto()),
+                String.valueOf(d.latencia()), d.passphrase(), false, String.valueOf(d.largoClave()), d.streamId());
+    }
 }

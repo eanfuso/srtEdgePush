@@ -24,6 +24,9 @@
     <a class="pestana" href="#" th:href="@{/fuentes}" th:classappend="${activa == 'fuentes'} ? 'pestana--activa'">
         <span class="pestana__marca" aria-hidden="true"></span>Fuentes
     </a>
+    <a class="pestana" href="#" th:href="@{/configuracion}" th:classappend="${activa == 'configuracion'} ? 'pestana--activa'">
+        <span class="pestana__marca" aria-hidden="true"></span>Configuración
+    </a>
 </nav>
 
 <footer class="pie" th:fragment="pie">

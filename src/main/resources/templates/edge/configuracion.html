@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuración · SRT EdgePush</title>
+    <link rel="stylesheet" href="../../static/css/edgepush.css" th:href="@{/css/edgepush.css}">
+</head>
+<body th:data-raiz="@{/}">
+
+<header th:replace="~{edge/fragmentos :: cabecera}"></header>
+
+<main class="contenido">
+
+    <nav th:replace="~{edge/fragmentos :: pestanas('configuracion')}"></nav>
+
+    <form class="panel" method="get" th:action="@{/configuracion/exportar}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">01</span>Exportar</h2>
+                <span class="panel__nota">El JSON se descarga en tu computadora</span>
+            </div>
+            <div class="alerta" th:if="${panelAbierto}">Este panel no tiene usuario ni clave: cualquiera en la red puede descargar las passphrases.</div>
+            <div class="grilla">
+                <label class="campo">
+                    <span>Qué exportar</span>
+                    <select name="destino">
+                        <option value="">Toda la configuración</option>
+                        <optgroup th:each="e : ${porFuente}" th:unless="${e.value.isEmpty()}" th:label="${e.key.nombre}">
+                            <option th:each="d : ${e.value}" th:value="${d.id}" th:text="|${d.nombre} · ${d.direccion()}|">Destino</option>
+                        </optgroup>
+                    </select>
+                    <small>Incluye las passphrases en texto plano.</small>
+                </label>
+            </div>
+            <div class="acciones">
+                <span></span>
+                <button type="submit" class="btn btn--primario">Descargar JSON</button>
+            </div>
+        </div>
+    </form>
+
+    <form class="panel" method="post" enctype="multipart/form-data" id="form-importar" th:action="@{/configuracion/importar}">
+        <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+                <h2><span class="indice">02</span>Importar</h2>
+                <span class="panel__nota">Los destinos activos del archivo arrancan al importar</span>
+            </div>
+            <div class="alerta" role="alert" th:if="${error != null}" th:text="${error}">No se importó nada.</div>
+            <div class="alerta alerta--ok" role="status" th:if="${importado != null}" th:text="${importado}">Importado.</div>
+            <div class="grilla">
+                <label class="campo campo--doble">
+                    <span>Archivo JSON</span>
+                    <input type="file" name="archivo" accept=".json,application/json" required>
+                    <small data-resumen-archivo role="status"></small>
+                </label>
+                <div class="campo campo--doble" data-tipo="global">
+                    <span>Configuración completa</span>
+                    <div class="segmentado">
+                        <label><input type="radio" name="modo" value="COMBINAR" checked><span>Combinar</span></label>
+                        <label><input type="radio" name="modo" value="REEMPLAZAR"><span>Reemplazar</span></label>
+                    </div>
+                    <small>Combinar agrega y actualiza. Reemplazar deja solo lo que trae el archivo.</small>
+                </div>
+                <label class="campo campo--doble" data-tipo="destino">
+                    <span>Asignar a la fuente</span>
+                    <select name="fuente">
+                        <option value="">La del archivo</option>
+                        <option th:each="f : ${fuentes}" th:value="${f.id}" th:text="|${f.nombre} · ${f.direccion()}|">Encoder 1</option>
+                    </select>
+                    <small>Si la del archivo no existe en este equipo, se crea.</small>
+                </label>
+            </div>
+            <div class="acciones">
+                <span></span>
+                <button type="submit" class="btn btn--primario">Importar</button>
+            </div>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{edge/fragmentos :: pie}"></footer>
+<script src="../../static/js/panel.js" th:src="@{/js/panel.js}" defer></script>
+</body>
+</html>

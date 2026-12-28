@@ -665,3 +665,23 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; white-
     .dato:nth-child(3) { border-left-width: 0; }
     .dato:nth-child(n+3) { border-top: 1px solid var(--linea); }
 }
+
+/* ---------- Exportar e importar ---------- */
+
+.alerta--ok { background: rgba(47, 209, 139, .08); border-left-color: var(--ok); }
+.campo input[type=file] { padding: 0 12px 0 0; line-height: 40px; color: var(--tenue); cursor: pointer; }
+.campo input[type=file]::file-selector-button {
+    height: 40px;
+    margin-right: 14px;
+    padding: 0 18px;
+    border: 0;
+    background: #273244;
+    color: var(--texto);
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 760px) {
+    .pestanas { gap: 3px; }
+    .pestana { gap: 8px; padding: 0 16px 0 10px; font-size: 11px; letter-spacing: .04em; }
+}

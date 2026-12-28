@@ -40,6 +40,18 @@ En modo listener, `srt-live-transmit` admite **un receptor por puerto**. Para va
 
 El detalle de cada proceso está en *Editar*, abajo.
 
+## Exportar e importar
+
+En la pestaña **Configuración**. El archivo se descarga en la computadora de quien visita el panel, y se importa desde ahí.
+
+- **Exportar:** toda la configuración o un solo destino, que lleva también su fuente. Cada destino tiene además su botón *Exportar* en la pantalla de edición.
+- **Importar todo:** *Combinar* agrega lo nuevo y actualiza lo que tenga el mismo id; *Reemplazar* deja solo lo que trae el archivo.
+- **Importar un destino:** se asigna a la fuente con la misma dirección multicast. Si no existe, se crea; también se puede elegir otra. Si ya hay un destino con el mismo id, se actualiza.
+- Es todo o nada: ante cualquier dato inválido no se modifica nada. Los envíos que no cambian siguen sin cortes y los destinos activos del archivo arrancan al importar.
+- La configuración anterior queda en `config.json.anterior`, junto a `config.json`.
+
+El formato es el de `config.json`, que también se puede importar directamente. **Las passphrases van en texto plano.**
+
 ## Cómo funciona
 
 ```
@@ -79,6 +91,7 @@ Comprobar que el multicast llega a la VM, sin pasar por el panel:
 
 ## Seguridad
 
+- La exportación incluye las passphrases. Sin usuario y clave configurados, cualquiera en la red puede descargarla.
 - El usuario y la clave viajan sin cifrar por HTTP. Usarlo en la red interna o detrás de un proxy con HTTPS.
 - `srt-live-transmit` recibe la passphrase por línea de comandos: quien tenga una sesión en la VM la puede ver con `ps`. En el panel y en los registros aparece oculta.
 - La passphrase no admite `&` ni espacios, porque la herramienta no tiene forma de escaparlos.
